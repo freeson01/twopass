@@ -69,7 +69,7 @@
     <dependency>
       <groupId>com.google.zxing</groupId>
       <artifactId>javase</artifactId>
-      <version>3.5.3</version>
+      <version>3.5.4</version>
     </dependency>
     
     <!-- Apache Commons Codec for Base32 -->
