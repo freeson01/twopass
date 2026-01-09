@@ -1,0 +1,9 @@
+<?jelly escape-by-default='true'?>
+<div>
+    <div>
+        Supports Two-Factor Authentication(2FA) per user with email and mobile OTP options.
+    </div>
+    <div class="excerpt">
+        <a rel="noopener nofollow noreferrer" href="http://192.168.5.211:3100/" class="jenkins-label jenkins-label--tertiary" target="_blank">Report an issue with this plugin</a>
+    </div>
+</div>

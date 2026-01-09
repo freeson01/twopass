@@ -1,0 +1,50 @@
+# Maven 빌드 결과물
+target/
+*.jar
+*.war
+*.ear
+*.class
+
+# 로그 파일
+*.log
+logs/
+
+# Jenkins 관련 임시 파일
+.jenkins/
+
+# mvn hpi:run
+work/
+
+# IDE 설정 파일
+.idea/
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+
+# 운영체제 임시 파일
+.DS_Store
+Thumbs.db
+
+# 백업 파일
+*.bak
+*.tmp
+*~
+
+# Node 모듈
+node_modules/
+
+# 환경 변수 및 설정 파일
+.env
+*.properties
+!example.properties
+
+# 개인 설정 파일
+credentials.json
+
+# 임시
+.vscode/
+.cursor/
+generate_license/

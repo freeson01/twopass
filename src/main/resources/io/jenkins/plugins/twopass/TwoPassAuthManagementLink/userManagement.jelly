@@ -1,0 +1,86 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form">
+  <l:layout title="Per-User Management" permission="${app.ADMINISTER}">
+    <l:side-panel>
+      <l:tasks>
+        <l:task icon="symbol-settings" href="configure" title="Global Configuration" />
+        <l:task icon="symbol-people" href="userManagement" title="Per-User Management" />
+        <l:task icon="symbol-key" href="licenseManagement" title="License Management" />
+      </l:tasks>
+    </l:side-panel>
+    
+    <l:main-panel>
+      <h1>Per-User Management</h1>
+      
+      <f:form method="post" action="userManagementSubmit" name="userManagement">
+        <f:section title="User-specific settings">
+          
+          <table class="jenkins-table jenkins-!-margin-bottom-0">
+            <thead>
+              <tr>
+                <th>Select</th>
+                <th>User ID</th>
+                <th>Name</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <j:forEach var="user" items="${it.allUsers}">
+                <j:set var="userId" value="${user.getId()}" />
+                <j:set var="userStatus" value="${it.getUserTwoPassStatus(userId)}" />
+                <tr class="user-row">
+                  <td>
+                    <select name="user_${userId}" class="jenkins-select" data-current-value="${userStatus}">
+                      <option value="">Select</option>
+                      <option value="Enable">Enable</option>
+                      <option value="Disable">Disable</option>
+                      <option value="Reset">Reset</option>
+                    </select>
+                  </td>
+                  <td class="user-id">
+                    <a href="/user/${userId}" class="jenkins-table__link">${userId}</a>
+                  </td>
+                  <td class="user-name">
+                    <j:choose>
+                      <j:when test="${user.getFullName() != null and !user.getFullName().isEmpty()}">
+                        ${user.getFullName()}
+                      </j:when>
+                      <j:otherwise>
+                        ${userId}
+                      </j:otherwise>
+                    </j:choose>
+                  </td>
+                  <td>
+                    <j:choose>
+                      <j:when test="${userStatus == 'Enable'}">
+                        <span class="jenkins-badge jenkins-badge--success" style="background-color: #28a745; color: white; font-weight: 600;">Enable</span>
+                      </j:when>
+                      <j:when test="${userStatus == 'Disable'}">
+                        <span class="jenkins-badge jenkins-badge--danger">Disable</span>
+                      </j:when>
+                      <j:when test="${userStatus == 'Reset'}">
+                        <span class="jenkins-badge jenkins-badge--warning" style="background-color: #ffc107; color: black; font-weight: 600;">Reset</span>
+                      </j:when>
+                      <j:otherwise>
+                        <span class="jenkins-badge jenkins-badge--neutral">미설정</span>
+                      </j:otherwise>
+                    </j:choose>
+                  </td>
+                </tr>
+              </j:forEach>
+            </tbody>
+          </table>
+          
+          <div class="jenkins-form-item" style="margin-top: 20px;">
+            <f:submit value="Save" />
+          </div>
+          
+        </f:section>
+      </f:form>
+      
+      <link rel="stylesheet" href="${rootURL}/plugin/twopass-plugin/css/userManagement.css" />
+      <script src="${rootURL}/plugin/twopass-plugin/js/userManagement.js"></script>
+      
+    </l:main-panel>
+  </l:layout>
+</j:jelly>

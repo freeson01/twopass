@@ -1,0 +1,175 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form">
+  <l:layout title="License Management" permission="${app.ADMINISTER}">
+    <l:side-panel>
+      <l:tasks>
+        <l:task icon="symbol-settings" href="configure" title="Global Configuration" />
+        <l:task icon="symbol-people" href="userManagement" title="Per-User Management" />
+        <l:task icon="symbol-key" href="licenseManagement" title="License Management" />
+      </l:tasks>
+    </l:side-panel>
+    
+    <l:main-panel>
+      <h1>License Management</h1>
+      
+      <!-- 메시지 표시 영역 -->
+      <j:if test="${request.getParameter('success') != null}">
+        <div class="alert alert-success">
+          <strong>성공:</strong> ${request.getParameter('success')}
+        </div>
+      </j:if>
+      
+      <j:if test="${request.getParameter('error') != null}">
+        <div class="alert alert-error">
+          <strong>오류:</strong>
+          <j:choose>
+            <j:when test="${request.getParameter('error') == 'empty'}">
+              라이선스 키를 입력해주세요.
+            </j:when>
+            <j:otherwise>
+              ${request.getParameter('error')}
+            </j:otherwise>
+          </j:choose>
+        </div>
+      </j:if>
+      
+      <!-- 통합 라이선스 관리 섹션 -->
+      <f:section title="License Management and Guide">
+        <!-- 라이선스 키 입력 영역 -->
+        <div class="license-section">
+          <f:form method="post" action="licenseVerify" name="licenseForm">
+            <f:entry title="License Key" field="licenseKey">
+              <div id="license-key-container">
+                <f:password name="licenseKey" value="" style="margin-bottom: .5rem !important;" />
+              </div>
+              <div id="license-key-error" style="display: none;"></div>
+              <div id="license-buttons" style="display: none;">
+                <f:submit name="save" value="Save License" />
+              </div>
+            </f:entry>
+            
+            <!-- License Info 표시 후 저장 버튼도 같은 form에 포함 -->
+            <j:if test="${!empty(it.currentLicenseKey)}">
+              <div class="license-section">
+                <f:entry title="License Info">
+                  <div class="jenkins-form-item">
+                    <j:set var="config" value="${it.licenseService.globalConfiguration}" />
+                    <table class="jenkins-table jenkins-!-margin-bottom-0">
+                      <thead>
+                        <tr>
+                          <th>License Validity</th>
+                          <th>License Type</th>
+                          <th>License Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>
+                            <j:choose>
+                              <j:when test="${config != null and config.formattedLicenseExpiration != null}">
+                                <span style="color: #28a745; font-weight: 500;">
+                                  ${config.formattedLicenseExpiration}
+                                </span>
+                              </j:when>
+                              <j:otherwise>
+                                <span style="color: #666;">만료일 정보 없음</span>
+                              </j:otherwise>
+                            </j:choose>
+                          </td>
+                          <td>
+                            <j:choose>
+                              <j:when test="${config != null and !empty(config.licenseType)}">
+                                <span style="color: #007cba; font-weight: 500;">
+                                  ${config.licenseType}
+                                </span>
+                              </j:when>
+                              <j:otherwise>
+                                <span style="color: #666;">라이선스 타입 정보 없음</span>
+                              </j:otherwise>
+                            </j:choose>
+                          </td>
+                          <td>
+                            <j:choose>
+                              <j:when test="${it != null and it.licenseService != null and it.licenseService.isLicenseValid()}">
+                                <span style="color: #28a745; font-weight: 500;">✓ 활성</span>
+                              </j:when>
+                              <j:otherwise>
+                                <span style="color: #dc3545; font-weight: 500;">✗ 만료</span>
+                              </j:otherwise>
+                            </j:choose>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </f:entry>
+              </div>
+            </j:if>
+          </f:form>
+        </div>
+        
+        <!-- 기능 비교표 -->
+        <div class="license-section" style="margin-top: 30px;">
+          <f:entry title="기능 비교">
+            <div class="jenkins-form-item">
+              <div class="feature-comparison">
+                <table class="jenkins-table jenkins-!-margin-bottom-0">
+                  <thead>
+                    <tr>
+                      <th>기능</th>
+                      <th>무료 버전</th>
+                      <th>유료 버전</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Email OTP</td>
+                      <td class="feature-available">✓ 사용 가능</td>
+                      <td class="feature-available">✓ 사용 가능</td>
+                    </tr>
+                    <tr>
+                      <td>Mobile OTP (TOTP)</td>
+                      <td class="feature-unavailable">✗ 사용 불가</td>
+                      <td class="feature-available">✓ 사용 가능</td>
+                    </tr>
+                    <tr>
+                      <td>이메일 발송 방식</td>
+                      <td>통합 이메일로만 발송</td>
+                      <td>개인별 이메일로 발송</td>
+                    </tr>
+                    <tr>
+                      <td>사용자별 설정</td>
+                      <td class="feature-available">✓ 사용 가능</td>
+                      <td class="feature-available">✓ 사용 가능</td>
+                    </tr>
+                    <tr>
+                      <td>QR 코드 생성</td>
+                      <td class="feature-unavailable">✗ 사용 불가</td>
+                      <td class="feature-available">✓ 사용 가능</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </f:entry>
+        </div>
+        
+        <!-- 라이선스 구매 정보 -->
+        <div class="license-section">
+          <f:entry title="라이선스 구매 안내">
+            <div class="jenkins-form-item">
+              <div class="license-purchase-info">
+                <p><strong>체험판:</strong> 30일 무료 체험 라이선스를 이메일로 요청하실 수 있습니다.</p>
+                <p><strong>문의:</strong> 라이선스 구매 및 기술 지원에 대한 문의는 <a href="mailto:sales@growin.co.kr">sales@growin.co.kr</a>로 연락주세요.</p>
+              </div>
+            </div>
+          </f:entry>
+        </div>
+      </f:section>
+
+      <link rel="stylesheet" href="${rootURL}/plugin/twopass-plugin/css/licenseManagement.css" />
+      <script src="${rootURL}/plugin/twopass-plugin/js/licenseManagement.js"></script>
+      
+    </l:main-panel>
+  </l:layout>
+</j:jelly>
